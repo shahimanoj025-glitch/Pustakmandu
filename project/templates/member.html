@@ -1,0 +1,215 @@
+<!-- PustakMandu page: HTML structure; styles are in project/static. -->
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Member Portal — PustakMandu</title>
+
+    <link rel="stylesheet" href="/static/library.css">
+    <script defer src="/static/member.js"></script>
+</head>
+
+<body class="member-page">
+
+    <!-- HEADER -->
+    <header class="site-header member-header">
+        <div class="nav-wrap">
+
+            <a class="brand" href="/">
+                <img class="brand-logo-img" src="/static/pustakmandu-logo.jpeg" alt="PustakMandu logo">
+
+                <span class="brand-name">
+                    Pustak<span>Mandu</span>
+                    <small>COMMUNITY LIBRARY</small>
+                </span>
+            </a>
+
+            <nav class="nav-links" style="display: flex;">
+                <a href="/" id="back-to-library">← Back to library</a>
+                <a href="/events/register">Events</a>
+                <button type="button" id="member-logout" class="member-nav-logout" hidden>Sign out</button>
+            </nav>
+
+        </div>
+    </header>
+
+    <main class="wrap member-main">
+
+        <!-- MEMBER LOGIN -->
+        <section id="member-login" class="member-panel">
+
+            <p class="kicker">WELCOME BACK</p>
+            <h1>Member Sign In</h1>
+
+            <p>
+                View your borrowed books, check due dates,
+                and manage event registrations.
+            </p>
+
+            <form id="member-login-form">
+
+                <!-- MEMBER ID -->
+                <label class="form-label">
+                    MEMBER ID
+
+                    <input class="form-input" type="text" name="member_id" inputmode="numeric" pattern="[0-9]+" maxlength="12" required
+                        autocomplete="username" placeholder="e.g. 00002">
+                </label>
+
+                <!-- PASSWORD -->
+                <label class="form-label">
+                    PASSWORD
+
+                    <input class="form-input" type="password" name="password" required autocomplete="current-password"
+                        minlength="10" placeholder="Enter your password">
+                </label>
+
+                <button type="submit" class="form-submit">
+                    Sign in to my library →
+                </button>
+
+            </form>
+
+            <div id="member-login-message" class="public-alert" role="alert"></div>
+
+            <p style="font-size: 12px;">
+                Need an account? Ask library staff to register you
+                and issue your Member ID and login credentials.
+            </p>
+
+        </section>
+
+        <!-- MEMBER DASHBOARD -->
+        <section id="member-dashboard" class="member-dashboard" style="display:none">
+
+            <!-- DASHBOARD HEADER -->
+            <div class="dashboard-hero">
+
+                <p class="kicker light">MY LIBRARY</p>
+
+                <h1 id="welcome">Welcome back</h1>
+
+                <p id="member-subtitle">
+                    Your books, events and library membership in one place.
+                </p>
+
+
+
+            </div>
+
+            <!-- DASHBOARD PANELS -->
+            <div class="dashboard-panels">
+
+                <!-- BORROWED BOOKS -->
+                <article class="dashboard-panel">
+
+                    <h2>My Borrowed Books</h2>
+
+                    <p>
+                        Current and previous borrow records,
+                        with due dates and fine status.
+                    </p>
+
+                    <div style="overflow: auto;">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Book</th>
+                                    <th>Borrowed</th>
+                                    <th>Due</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="my-loans">
+                                <tr>
+                                    <td colspan="4">Loading…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </article>
+
+                <!-- EVENT REGISTRATIONS -->
+                <article class="dashboard-panel">
+
+                    <h2>My Event Registrations</h2>
+
+                    <p>
+                        Events you have registered for
+                        with your member account.
+                    </p>
+
+                    <div style="overflow: auto;">
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Event</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="my-registrations">
+                                <tr>
+                                    <td colspan="4">Loading…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                    </div>
+                </article>
+
+            </div>
+
+            <!-- EVENT REGISTRATION -->
+            <article class="dashboard-panel dashboard-events">
+
+                <h2>Register for an Event</h2>
+
+                <p>
+                    Choose an upcoming event.
+                    Your member details will be used automatically.
+                </p>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+                    <select id="member-event-select">
+                        <option value="">Choose an event</option>
+                    </select>
+
+                    <button type="button" id="member-event-register" class="btn btn-dark" style="border: 0;">
+                        Register →
+                    </button>
+
+                </div>
+
+                <p id="member-action-message" class="public-alert" role="status"></p>
+
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" style="padding: 35px 0;">
+
+        <div class="wrap copyright" style="border-top: 0; padding: 0;">
+            <span>PustakMandu · Your library, your stories.</span>
+        </div>
+
+    </footer>
+
+    <div class="policy-links" style="text-align:center;padding:16px;font-size:13px"><a href="/privacy">Privacy
+            notice</a> · <a href="/terms">Terms and conditions</a></div>
+</body>
+
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>PustakMandu — Discover Your Next Chapter</title>
+
+    <meta name="description"
+        content="Browse PustakMandu library books, discover events and register for community programmes.">
+
+    <!-- Presentation Layer: Website styling -->
+    <link rel="stylesheet" href="/static/library.css">
+
+    <!-- Presentation Layer: Catalogue and event functionality -->
+    <script defer src="/static/library.js"></script>
+</head>
+
+<body>
+
+    <!-- =========================================
+         1. WEBSITE HEADER AND NAVIGATION
+    ========================================== -->
+
+    <header class="site-header">
+        <div class="nav-wrap">
+
+            <!-- Library branding -->
+            <a class="brand" href="/" aria-label="PustakMandu homepage">
+                <img class="brand-logo-img" src="/static/pustakmandu-logo.jpeg" alt="PustakMandu logo">
+
+                <span class="brand-name">
+                    Pustak<span>Mandu</span>
+                    <small>COMMUNITY LIBRARY</small>
+                </span>
+            </a>
+
+            <!-- Mobile navigation -->
+            <button id="mobile-menu" class="mobile-toggle" type="button" aria-controls="nav-links" aria-expanded="false"
+                aria-label="Open navigation">
+                ☰
+            </button>
+
+            <!-- Main navigation -->
+            <nav id="nav-links" class="nav-links" aria-label="Main navigation">
+                <a href="#home" class="active">Home</a>
+                <a href="#catalogue">Explore Books</a>
+                <a href="#events">Events</a>
+                <a href="#about">Our Library</a>
+            </nav>
+
+            <!-- Authentication links -->
+            <div class="nav-actions">
+                <a class="link-login" href="/member/login">
+                    Member Login
+                </a>
+
+                <a class="nav-cta" href="/staff/login">
+                    Staff Login <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+
+        </div>
+    </header>
+
+    <main>
+
+        <!-- =========================================
+             2. HERO SECTION
+        ========================================== -->
+
+        <section id="home" class="hero">
+
+            <div class="hero-inner">
+
+                <div class="hero-copy">
+
+                    <p class="hero-eyebrow">
+                        <span class="dot"></span>
+                        WELCOME TO PUSTAKMANDU
+                    </p>
+
+                    <h1>
+                        Every great story
+                        <em>starts here.</em>
+                    </h1>
+
+                    <p class="hero-description">
+                        A world of stories, knowledge and new
+                        perspectives. Discover books you love,
+                        connect with your community and make
+                        room for wonder.
+                    </p>
+
+                    <div class="hero-buttons">
+
+                        <a class="btn btn-gold" href="#catalogue">
+                            Explore the Collection
+                            <span aria-hidden="true">→</span>
+                        </a>
+
+                        <a class="hero-secondary" href="#events">
+                            Upcoming Events
+                            <span aria-hidden="true">↗</span>
+                        </a>
+
+                    </div>
+
+                    <!-- Statistics populated by library.js -->
+                    <div class="hero-stats">
+
+                        <div>
+                            <strong id="book-stat">—</strong>
+                            <span>BOOK TITLES</span>
+                        </div>
+
+                        <div>
+                            <strong id="event-stat">—</strong>
+                            <span>UPCOMING EVENTS</span>
+                        </div>
+
+                        <div>
+                            <strong>Open</strong>
+                            <span>TO EVERYONE</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Decorative artwork -->
+                <div class="hero-art" aria-hidden="true">
+
+                    <div class="art-ring"></div>
+
+                    <div class="display-book book-one">
+                        <span>THE ART OF<br>DISCOVERY</span>
+                        <i>PUSTAKMANDU</i>
+                    </div>
+
+                    <div class="display-book book-two">
+                        <span>
+                            STORIES<br>
+                            WITHIN<br>
+                            STORIES
+                        </span>
+                        <i>THE LIBRARY COLLECTION</i>
+                    </div>
+
+                    <div class="display-book book-three">
+                        <span>
+                            BETWEEN<br>
+                            THE PAGES
+                        </span>
+                        <i>READ · LEARN · GROW</i>
+                    </div>
+
+                    <div class="hero-art-note">
+                        <span>✦</span>
+                        A place to belong
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="hero-swoosh"></div>
+
+        </section>
+
+        <!-- =========================================
+             3. LIBRARY VALUES
+        ========================================== -->
+
+        <section class="intro-band" aria-label="Our values">
+
+            <div>
+                <span aria-hidden="true">✳</span>
+                Books that Inspire
+            </div>
+
+            <div>
+                <span aria-hidden="true">✳</span>
+                Stories that Connect
+            </div>
+
+            <div>
+                <span aria-hidden="true">✳</span>
+                A Community that Grows
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             4. BOOK CATALOGUE
+        ========================================== -->
+
+        <section class="section wrap" id="catalogue">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="kicker">01 / OUR COLLECTION</p>
+
+                    <h2>
+                        Find your next
+                        <em>favourite read.</em>
+                    </h2>
+
+                    <p class="section-sub">
+                        Browse our library catalogue.
+                        Book availability is retrieved
+                        from the library database.
+                    </p>
+                </div>
+
+                <!-- Book search -->
+                <div class="search-box">
+
+                    <span class="search-icon" aria-hidden="true">⌕</span>
+
+                    <input type="search" id="book-search" placeholder="Search title, author or ISBN"
+                        aria-label="Search books">
+
+                    <button type="button" id="book-search-button">
+                        Search
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- Book cards loaded dynamically -->
+            <div id="book-grid" class="book-grid" aria-live="polite">
+                <p class="loading">
+                    Loading the collection…
+                </p>
+            </div>
+
+            <div class="section-bottom">
+
+                <span id="book-count" class="muted"></span>
+
+                <button type="button" class="soft-button" id="view-more-books" hidden>
+                    View More Books ↓
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             5. LIBRARY MESSAGE
+        ========================================== -->
+
+        <section class="quote-section">
+
+            <div class="quote-inner">
+
+                <span class="quote-decoration" aria-hidden="true">“</span>
+
+                <p>
+                    A library is more than a place for books.
+                    It's a place for
+                    <em>possibilities.</em>
+                </p>
+
+                <span>THE PUSTAKMANDU SPIRIT</span>
+
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             6. LIBRARY EVENTS
+        ========================================== -->
+
+        <section class="section wrap" id="events">
+
+            <div class="section-heading">
+
+                <div>
+                    <p class="kicker">02 / WHAT'S ON</p>
+
+                    <h2>
+                        Come together.
+                        <em>Discover more.</em>
+                    </h2>
+
+                    <p class="section-sub">
+                        Book clubs, creative workshops
+                        and conversations worth sharing.
+                    </p>
+                </div>
+
+                <a class="soft-button link-button" href="/events/register">
+                    All Events & Registration ↗
+                </a>
+
+            </div>
+
+            <!-- Events loaded from the database -->
+            <div id="event-grid" class="events-grid" aria-live="polite">
+                <p class="loading">
+                    Loading events…
+                </p>
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             7. ABOUT PUSTAKMANDU
+        ========================================== -->
+
+        <section class="about-section" id="about">
+
+            <div class="wrap about-grid">
+
+                <div class="about-visual">
+
+                    <div class="about-visual-frame">
+
+                        <span class="about-big-letter">P</span>
+
+                        <div class="about-floating">
+                            A little curiosity<br>
+                            <strong>goes a long way.</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="about-text">
+
+                    <p class="kicker">03 / ABOUT US</p>
+
+                    <h2>
+                        More than books.
+                        <em>A space for everyone.</em>
+                    </h2>
+
+                    <p>
+                        PustakMandu brings stories, learning
+                        and people together. Explore our
+                        collection, join a workshop or
+                        discover something unexpected
+                        on the shelves.
+                    </p>
+
+                    <p>
+                        Our library staff help members find
+                        books, manage borrowing and create
+                        memorable community events.
+                        Visitors are welcome to browse
+                        our catalogue and register for
+                        public events.
+                    </p>
+
+                    <div class="about-actions">
+
+                        <a class="btn btn-dark" href="#catalogue">
+                            Browse Our Books →
+                        </a>
+
+                        <a class="inline-link" href="/member/login">
+                            I'm a Library Member ↗
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- =========================================
+             8. COMMUNITY CALL TO ACTION
+        ========================================== -->
+
+        <section class="join-section">
+
+            <div class="wrap join-inner">
+
+                <div>
+
+                    <p class="kicker light">
+                        MAKE YOUR NEXT CHAPTER COUNT
+                    </p>
+
+                    <h2>
+                        There's always
+                        <em>something new</em>
+                        to discover.
+                    </h2>
+
+                    <p>
+                        Join our next community event
+                        or explore the book collection today.
+                    </p>
+
+                </div>
+
+                <a class="btn btn-gold" href="/events/register">
+                    Explore Upcoming Events →
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- =========================================
+         9. PROFESSIONAL WEBSITE FOOTER
+    ========================================== -->
+
+    <footer class="footer">
+
+        <div class="wrap footer-grid">
+
+            <!-- Library identity -->
+            <div>
+
+                <a class="brand footer-brand" href="/">
+
+                    <img class="brand-logo-img" src="/static/pustakmandu-logo.jpeg" alt="PustakMandu logo">
+
+                    <span class="brand-name">
+                        Pustak<span>Mandu</span>
+                        <small>COMMUNITY LIBRARY</small>
+                    </span>
+
+                </a>
+
+                <p>
+                    Read more. Learn more. Belong here.
+                </p>
+
+            </div>
+
+            <!-- Explore links -->
+            <div>
+
+                <strong>EXPLORE</strong>
+
+                <a href="#catalogue">
+                    Book Catalogue
+                </a>
+
+                <a href="#events">
+                    Library Events
+                </a>
+
+                <a href="#about">
+                    About PustakMandu
+                </a>
+
+            </div>
+
+            <!-- Account links -->
+            <div>
+
+                <strong>YOUR ACCOUNT</strong>
+
+                <a href="/member/login">
+                    Member Portal
+                </a>
+
+                <a href="/staff/login">
+                    Staff Administration
+                </a>
+
+                <a href="/events/register">
+                    Event Registration
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Copyright, privacy and legal information -->
+        <div class="wrap copyright">
+
+            <span>
+                &copy; PustakMandu · CTEC2713 Team Project
+            </span>
+
+            <span>
+                <a href="/privacy">
+                    Privacy Notice
+                </a>
+
+                &nbsp;·&nbsp;
+
+                <a href="/terms">
+                    Terms and Conditions
+                </a>
+            </span>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

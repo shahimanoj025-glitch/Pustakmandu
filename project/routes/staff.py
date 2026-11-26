@@ -2,7 +2,7 @@
 """Staff Management API: administrator-only CRUD and search operations."""
 
 from flask import Blueprint, jsonify, request, session
-from ..db import all_rows, one_row, execute
+from ..db import all_rows, one_row, execute, connect
 from ..security import admin_required, hash_password
 from ..services import clean_staff, DomainError
 from ..domain import StaffManagement
@@ -98,3 +98,44 @@ def staff_activate(staff_id):
     if not execute('UPDATE `Staff` SET is_active=TRUE WHERE staff_id=%s', (staff_id,)):
         raise DomainError('Staff record not found.', 404)
     return jsonify(message='Staff activated.')
+
+
+# PURPOSE: Permanently delete only unused, non-administrator staff accounts.
+@bp.delete('/api/staff/<int:staff_id>/permanent')
+@admin_required
+def staff_delete(staff_id):
+    """Delete unreferenced staff; keep staff linked to library records."""
+    if staff_id == session['staff_id']:
+        raise DomainError('You cannot delete your own account.', 403)
+
+    with connect() as conn:
+        # Lock the staff record during the checks and deletion.
+        staff = conn.execute(
+            'SELECT staff_role FROM `Staff` WHERE staff_id=%s FOR UPDATE',
+            (staff_id,),
+        ).fetchone()
+        if not staff:
+            raise DomainError('Staff record not found.', 404)
+        if staff['staff_role'] == 'Library Administrator':
+            raise DomainError('Administrator accounts cannot be permanently deleted.', 403)
+
+        # Historical records must keep the staff member they refer to.
+        references = (
+            ('Member', 'registered_by_staff_id'),
+            ('EventM', 'staff_id'),
+            ('FinePaymentHistory', 'recorded_by_staff_id'),
+            ('FineEditAudit', 'edited_by_staff_id'),
+        )
+        for table, field in references:
+            used = conn.execute(
+                f'SELECT 1 FROM `{table}` WHERE `{field}`=%s LIMIT 1',
+                (staff_id,),
+            ).fetchone()
+            if used:
+                raise DomainError(
+                    'This staff member is linked to library records. Deactivate the account instead.',
+                    409,
+                )
+
+        conn.execute('DELETE FROM `Staff` WHERE staff_id=%s', (staff_id,))
+    return jsonify(message='Unused staff member deleted permanently.')

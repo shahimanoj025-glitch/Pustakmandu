@@ -269,6 +269,10 @@ function renderRow(row, cfg) {
         // Payment control always appears, but cannot be used with no payable fine.
         const payable = row.is_returned && row.fine_status === 'Unpaid' && Number(row.fine_amount) > 0;
         actions += `<button class="secondary mini" data-action="pay" data-id="${id}" ${payable ? '' : 'disabled title="No unpaid returned fine"'}>Pay fine</button>`;
+        // Only returned records without fines can be considered for deletion.
+        // The backend also checks payment and edit history before deleting.
+        const deletable = row.is_returned && row.fine_status === 'No fine' && Number(row.fine_amount) === 0;
+        actions += `<button class="danger mini" data-action="delete-loan" data-id="${id}" ${deletable ? '' : 'disabled title="Only returned records with no fine can be deleted"'}>Delete</button>`;
     }
     else {
         if (current === 'members') actions += `<button class="secondary mini" data-action="member-view" data-id="${id}">View</button>`;
@@ -277,12 +281,18 @@ function renderRow(row, cfg) {
             actions += `<button class="danger mini" data-action="deactivate" data-id="${id}">${current === 'events' ? 'Cancel' : current === 'books' ? 'Archive' : 'Deactivate'}</button>`;
         else
             actions += `<button class="secondary mini" data-action="activate" data-id="${id}">Activate</button>`;
+        // A separate permanent-delete action is available for non-admin staff.
+        if (current === 'staff' && row.staff_role !== 'Library Administrator')
+            actions += `<button class="danger mini" data-action="delete-staff" data-id="${id}">Delete</button>`;
         if (current === 'books')
             actions += `<button class="danger mini" data-action="delete-book" data-id="${id}">Delete</button>`;
         if (current === 'members')
             actions += `<button class="danger mini" data-action="delete-member" data-id="${id}">Remove</button>`;
-        if (current === 'events')
+        if (current === 'events') {
             actions += `<button class="secondary mini" data-action="regs" data-id="${id}">Registrations</button>`;
+            // Permanent deletion is only allowed for events without registrations.
+            actions += `<button class="danger mini" data-action="delete-event" data-id="${id}">Delete</button>`;
+        }
         if (current === 'members' && row.is_active)
             actions += `<button class="secondary mini" data-action="credentials" data-id="${id}">Member login</button>`;
     }
@@ -337,17 +347,29 @@ $('table-body').addEventListener('click', async (e) => {
         showRegistrations(id, row.event_title);
         return;
     }
-    const labels = { deactivate: current === 'books' ? 'Archive this book? It will remain in history.' : 'Deactivate/cancel this record?', activate: 'Reactivate this record?', return: 'Record this book as returned?', pay: 'Mark this fine as paid?', 'delete-book': 'Permanently delete this book? This is only allowed when it has no borrowing or event history.', 'delete-member': 'Remove this member? Members with borrowing or event history will be deactivated instead.' };
+    const labels = { deactivate: current === 'books' ? 'Archive this book? It will remain in history.' : 'Deactivate/cancel this record?', activate: 'Reactivate this record?', return: 'Record this book as returned?', pay: 'Mark this fine as paid?', 'delete-book': 'Permanently delete this book? This is only allowed when it has no borrowing or event history.', 'delete-member': 'Remove this member? Members with borrowing or event history will be deactivated instead.', 'delete-staff': 'Permanently delete this staff member? Only staff with no linked member, event or audit records can be deleted. This cannot be undone.', 'delete-event': 'Permanently delete this event? Only events with no registrations (including cancelled registrations) can be deleted. This cannot be undone.', 'delete-loan': 'Permanently delete this returned borrowing record? Only records without fines, payment receipts or edit history can be deleted. This cannot be undone.' };
     if (!confirm(labels[action] || 'Continue?'))
         return;
     let path = cfg.path + '/' + id, method = 'POST';
     if (action === 'deactivate')
         method = 'DELETE';
+    else if (action === 'delete-staff') {
+        method = 'DELETE';
+        path += '/permanent';
+    }
     else if (action === 'delete-book') {
         method = 'DELETE';
         path += '/permanent';
     }
     else if (action === 'delete-member') {
+        method = 'DELETE';
+        path += '/permanent';
+    }
+    else if (action === 'delete-event') {
+        method = 'DELETE';
+        path += '/permanent';
+    }
+    else if (action === 'delete-loan') {
         method = 'DELETE';
         path += '/permanent';
     }

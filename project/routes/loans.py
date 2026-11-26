@@ -179,3 +179,38 @@ def edit_loan(fine_id):
             previous_values, new_values) VALUES (%s,%s,%s,%s)''',
             (fine_id, session['staff_id'], json.dumps(previous), json.dumps(updated)))
     return jsonify(message='Loan updated; edit recorded in audit history.')
+
+
+# PURPOSE: Remove only completed, non-financial borrowing records with no audit history.
+@bp.delete('/api/loans/<int:fine_id>/permanent')
+@module_required('loans')
+def loan_delete(fine_id):
+    """Permanently delete an unused, returned loan with no fine or history."""
+    with connect() as conn:
+        # Lock the borrowing record to prevent competing edits while deleting.
+        loan = conn.execute(
+            'SELECT is_returned, fine_status, fine_amount FROM `Fine` '
+            'WHERE fine_id=%s FOR UPDATE', (fine_id,)
+        ).fetchone()
+        if not loan:
+            raise DomainError('Borrowing record not found.', 404)
+
+        # Open loans must be returned before removal. Unpaid or paid amounts
+        # must stay in the database for accurate financial records.
+        if not loan['is_returned']:
+            raise DomainError('Return this book before deleting its borrowing record.', 409)
+        if loan['fine_status'] != 'No fine' or float(loan['fine_amount']) != 0:
+            raise DomainError('A record with a fine or payment status cannot be deleted.', 409)
+
+        # Both history tables reference Fine through foreign keys; keep their
+        # records and reject deletion instead of removing the audit trail.
+        for table in ('FinePaymentHistory', 'FineEditAudit'):
+            history = conn.execute(
+                f'SELECT fine_id FROM `{table}` WHERE fine_id=%s LIMIT 1',
+                (fine_id,)
+            ).fetchone()
+            if history:
+                raise DomainError('This borrowing record has payment or edit history and cannot be deleted.', 409)
+
+        conn.execute('DELETE FROM `Fine` WHERE fine_id=%s', (fine_id,))
+    return jsonify(message='Borrowing record deleted permanently.')

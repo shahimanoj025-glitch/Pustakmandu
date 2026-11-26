@@ -103,6 +103,35 @@ def event_cancel(event_id):
     execute('CALL sp_cancel_event(%s)',(event_id,))
     return jsonify(message='Event cancelled (history retained).')
 
+# PURPOSE: Delete an event permanently only when it has no registrations.
+@bp.delete('/api/events/<int:event_id>/permanent')
+@module_required('events')
+def event_delete(event_id):
+    """Delete an unused event; keep events with registration history."""
+    with connect() as conn:
+        # Lock the event while checking its registration history.
+        event = conn.execute(
+            'SELECT event_id FROM `EventM` WHERE event_id=%s FOR UPDATE',
+            (event_id,),
+        ).fetchone()
+        if not event:
+            raise DomainError('Event not found.', 404)
+
+        # Cancelled registrations count as history and must also be retained.
+        registration = conn.execute(
+            'SELECT registration_id FROM `EventR` WHERE event_id=%s LIMIT 1',
+            (event_id,),
+        ).fetchone()
+        if registration:
+            raise DomainError(
+                'This event has registration history. Cancel it instead of deleting it.',
+                409,
+            )
+
+        conn.execute('DELETE FROM `EventM` WHERE event_id=%s', (event_id,))
+    return jsonify(message='Event deleted permanently.')
+
+
 # PURPOSE: Handle event activate for this component.
 @bp.post('/api/events/<int:event_id>/activate')
 @module_required('events')

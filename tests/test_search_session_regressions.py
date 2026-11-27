@@ -20,7 +20,7 @@ def test_numeric_search_matches_exact_id(monkeypatch, client, module, url, id_sq
     monkeypatch.setattr(module, 'all_rows', lambda query, params: calls.append((query, params)) or [])
     with client.session_transaction() as session:
         session.update(account_type='staff', staff_id=1, staff_role='Library Administrator')
-    monkeypatch.setattr('project.security.one_row', lambda *args, **kwargs: {
+    monkeypatch.setattr('project.db.one_row', lambda *args, **kwargs: {
         'staff_id': 1, 'is_active': True, 'staff_role': 'Library Administrator'})
     response = client.get(url)
     assert response.status_code == 200
@@ -36,7 +36,7 @@ def test_numeric_loan_search_is_exact(monkeypatch, client):
     monkeypatch.setattr(loans, 'all_rows', lambda sql, params: calls.append((sql, params)) or [])
     with client.session_transaction() as session:
         session.update(account_type='staff', staff_id=1, staff_role='Library Administrator')
-    monkeypatch.setattr('project.security.one_row', lambda *args, **kwargs: {
+    monkeypatch.setattr('project.db.one_row', lambda *args, **kwargs: {
         'staff_id': 1, 'is_active': True, 'staff_role': 'Library Administrator'})
     assert client.get('/api/loans?q=10').status_code == 200
     sql, params = calls[0]
@@ -48,7 +48,7 @@ def test_text_member_search_still_matches_names(monkeypatch, client):
     monkeypatch.setattr(members, 'all_rows', lambda sql, params: calls.append((sql, params)) or [])
     with client.session_transaction() as session:
         session.update(account_type='staff', staff_id=1, staff_role='Library Administrator')
-    monkeypatch.setattr('project.security.one_row', lambda *args, **kwargs: {
+    monkeypatch.setattr('project.db.one_row', lambda *args, **kwargs: {
         'staff_id': 1, 'is_active': True, 'staff_role': 'Library Administrator'})
     assert client.get('/api/members?q=Manoj').status_code == 200
     assert '%Manoj%' in calls[0][1]
@@ -98,3 +98,4 @@ def test_malformed_member_login_clears_existing_account(client):
     assert response.status_code == 400
     with client.session_transaction() as s:
         assert 'member_id' not in s and 'account_type' not in s
+

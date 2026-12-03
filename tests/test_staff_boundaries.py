@@ -6,7 +6,7 @@ from project.security import STAFF_ROLES
 
 TODAY = date.today()
 BASE = dict(full_name='Manoj Thakuri', email='manoj@example.com',
-            staff_role='Library Administrator', hire_date=TODAY.isoformat(),
+            staff_role='Librarian', hire_date=TODAY.isoformat(),
             password='SecurePass10')
 
 @pytest.mark.parametrize('length,valid', [
@@ -89,3 +89,32 @@ def test_staff_edit_can_leave_password_unchanged(password):
 def test_staff_edit_rejects_short_new_password():
     with pytest.raises(DomainError):
         clean_staff({**BASE,'password':'123456789'},create=False)
+
+
+@pytest.mark.parametrize('password', [1234567890, True, [], {}])
+def test_staff_edit_invalid_password_type(password):
+    with pytest.raises(DomainError):
+        clean_staff({**BASE, 'password': password}, create=False)
+
+@pytest.mark.parametrize('create', [True, False])
+def test_staff_whitespace_password_rejected(create):
+    with pytest.raises(DomainError):
+        clean_staff({**BASE, 'password': ' '*10}, create=create)
+
+@pytest.mark.parametrize('length', [100, 128, 129, 300])
+def test_staff_long_password_current_policy(length):
+    # No upper limit is defined in the archived validator.
+    assert clean_staff({**BASE, 'password': 'X'*length})['password'] == 'X'*length
+
+@pytest.mark.parametrize('hired', ['0001-01-01', '0999-12-31'])
+def test_staff_date_below_mysql_supported_range(hired):
+    with pytest.raises(DomainError):
+        clean_staff({**BASE, 'hire_date': hired})
+
+@pytest.mark.parametrize('hired', ['1000-01-01', '1000-01-02', '2024-02-29'])
+def test_staff_valid_past_date(hired):
+    assert clean_staff({**BASE, 'hire_date': hired})['hire_date'].isoformat() == hired
+
+def test_staff_extreme_future_date():
+    with pytest.raises(DomainError):
+        clean_staff({**BASE, 'hire_date': '9999-12-31'})

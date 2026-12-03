@@ -1,9 +1,9 @@
-"""Portfolio 2: additional Book Management service boundary tests."""
+﻿"""Portfolio 2: additional Book Management service boundary tests."""
 import importlib.util
 from pathlib import Path
 from datetime import date, timedelta
 import pytest
-spec = importlib.util.spec_from_file_location('book_services', Path(__file__).resolve().parents[1] / 'project' / 'services.py')
+spec = importlib.util.spec_from_file_location('book_services', Path(__file__).resolve().parents[2] / 'project' / 'services.py')
 rules = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rules)
 TODAY = date.today()
@@ -27,3 +27,4 @@ def test_book_boundary(field,value,accepted):
     else:
         with pytest.raises(rules.DomainError):
             rules.clean_book(data)
+

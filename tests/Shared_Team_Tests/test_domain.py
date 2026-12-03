@@ -1,10 +1,10 @@
-"""Unit tests for each component's business rules. No running database required."""
+﻿"""Unit tests for each component's business rules. No running database required."""
 import unittest
 from datetime import date
 from pathlib import Path
 import importlib.util
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 
 def load_module(filename, name):
     """Load module."""
@@ -82,3 +82,4 @@ class TestValidation(unittest.TestCase):
         self.assertEqual(classes.EventManagement.places_remaining(20,19),1)
 
 if __name__ == '__main__': unittest.main()
+

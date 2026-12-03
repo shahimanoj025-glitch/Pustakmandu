@@ -1,10 +1,10 @@
-"""Offline regression tests for shared-component requirements (no MySQL needed)."""
+﻿"""Offline regression tests for shared-component requirements (no MySQL needed)."""
 import importlib.util
 from datetime import date, timedelta
 from pathlib import Path
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 def load(rel, name):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel)
@@ -67,3 +67,4 @@ class TeamIntegrationTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+

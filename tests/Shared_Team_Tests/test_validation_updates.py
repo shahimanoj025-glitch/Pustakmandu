@@ -1,10 +1,10 @@
-"""Regression tests for form and API business validation (no database required)."""
+﻿"""Regression tests for form and API business validation (no database required)."""
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
 import importlib.util
 
-spec = importlib.util.spec_from_file_location('validation_services', Path(__file__).resolve().parents[1] / 'project' / 'services.py')
+spec = importlib.util.spec_from_file_location('validation_services', Path(__file__).resolve().parents[2] / 'project' / 'services.py')
 rules = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rules)
 DomainError, clean_book, clean_member, clean_staff = (rules.DomainError, rules.clean_book, rules.clean_member, rules.clean_staff)
@@ -82,3 +82,4 @@ class TestUpdatedValidation(unittest.TestCase):
             capacity=0, staff_id=1))
 
 if __name__ == '__main__': unittest.main()
+

@@ -124,16 +124,10 @@ def clean_staff(data, create=True):
         raise DomainError('Choose a valid staff role.')
     hired = not_future(data.get('hire_date'), 'Hire date')
     password = data.get('password')
-    from datetime import date
-
-    if date.fromisoformat(str(hired)) < date(1000, 1, 1):
-        raise DomainError('Invalid hire date.')
-
-    if create or (password is not None and password != ''):
-        if not isinstance(password, str):
-            raise DomainError('Password must be text.')
-        if not password.strip() or len(password) < 10:
-            raise DomainError('Password must contain at least 10 characters.')
+    if create and (not isinstance(password, str) or len(password) < 10):
+        raise DomainError('Password must contain at least 10 characters.')
+    if password and len(password) < 10:
+        raise DomainError('Password must contain at least 10 characters.')
     return {'full_name': name, 'email': email, 'staff_role': role, 'hire_date': hired, 'password': password}
 
 
